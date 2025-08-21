@@ -1,4 +1,5 @@
 import * as fs from "fs";
+import * as asn1js from "asn1js";
 import { X509Certificate } from "@peculiar/x509";
 import { QcEuLimitValue } from "@peculiar/asn1-x509-qualified-etsi";
 import { AsnProp, AsnPropTypes, AsnType, AsnTypeTypes, AsnParser } from "@peculiar/asn1-schema";
@@ -59,8 +60,18 @@ qcStatements.forEach(stmt => {
   // Decode based on known OID
   switch (stmt.statementId) {
     case "0.4.0.1862.1.2": { // QcLimitValue
-      // const val = AsnParser.parse(stmt.statementInfo!, MonetaryValue);
-      const val = AsnParser.parse(stmt.statementInfo!, QcEuLimitValue);
+      const asn1 = asn1js.fromBER(stmt.statementInfo!);
+      // If it's an OCTET STRING, unwrap
+      let bytes: ArrayBuffer;
+      if (asn1.result instanceof asn1js.OctetString) {
+        // Narrowed type: now .valueBlock has valueHex
+        bytes = (asn1.result as asn1js.OctetString).valueBlock.valueHex;
+      } else {
+        bytes = stmt.statementInfo!;
+      }
+
+      // const val = AsnParser.parse(bytes, MonetaryValue);
+      const val = AsnParser.parse(bytes, QcEuLimitValue);
       
       console.log("Limit:", val.amount, "Currency:", val.currency.alphabetic);
       break;
