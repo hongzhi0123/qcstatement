@@ -1,0 +1,8 @@
+~/dev/certificate/qcstatement/openssl$ ./generate.sh 
+Error checking x509 extension section v3_qc
+40C7B975D3790000:error:068000C2:asn1 encoding routines:asn1_cb:unknown tag:../crypto/asn1/asn1_gen.c:266:tag=DER:30:0A:30:03:13:03:55:52:45:02:02:03:E8:02:01:02
+40C7B975D3790000:error:068000C2:asn1 encoding routines:ASN1_generate_v3:unknown tag:../crypto/asn1/asn1_gen.c:94:
+40C7B975D3790000:error:11000074:X509 V3 routines:v3_generic_extension:extension value error:../crypto/x509/v3_conf.c:256:value=SEQUENCE:qcstatements
+
+chatgpt means that
+OpenSSL’s CLI does not natively support embedding complex QCStatements or raw DER sequences directly via the config file. That’s why your script fails. The [qcstatements] and DER: approach I suggested works for very simple ASN.1 types, but QcLimitValue is a nested SEQUENCE/CHOICE and OpenSSL’s config parser cannot handle that correctly.
